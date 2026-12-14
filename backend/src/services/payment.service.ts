@@ -1,4 +1,4 @@
-import { PrismaClient, Payment } from '@prisma/client';
+import { Prisma, PrismaClient, Payment } from '@prisma/client';
 import QRCode from 'qrcode';
 import path from 'path';
 import fs from 'fs';
@@ -45,8 +45,6 @@ export class PaymentService {
     // Generate QR code
     const qrCodeDataUrl = await QRCode.toDataURL(upiString, {
       errorCorrectionLevel: 'M',
-      type: 'image/png',
-      quality: 0.92,
       margin: 1,
       width: 300,
     });
@@ -142,7 +140,24 @@ export class PaymentService {
     return updatedPayment;
   }
 
-  async getAll(): Promise<Payment[]> {
+  async getAll(): Promise<Prisma.PaymentGetPayload<{
+    include: {
+      registration: {
+        select: {
+          id: true;
+          teamName: true;
+          email: true;
+          contactNumber: true;
+          tournament: {
+            select: {
+              id: true;
+              name: true;
+            };
+          };
+        };
+      };
+    };
+  }>[]> {
     return this.db.payment.findMany({
       orderBy: { createdAt: 'desc' },
       include: {

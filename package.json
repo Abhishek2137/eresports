@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:backend": "npm --prefix backend run build",
+    "deploy:build": "npm run build && npm run build:backend",
+    "start": "node backend/dist/app.js",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { QrCode, CheckCircle, XCircle, Clock, CreditCard, Smartphone } from 'lucide-react';
+import { API_BASE } from '@/lib/api';
 
 interface PaymentGatewayProps {
   amount: number;
@@ -41,7 +42,7 @@ const PaymentGateway = ({ amount, orderId, teamName, onSuccess, onCancel }: Paym
 
   const generateUpiPayment = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/payment/create', {
+      const response = await fetch(`${API_BASE}/api/payment/create`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -71,7 +72,7 @@ const PaymentGateway = ({ amount, orderId, teamName, onSuccess, onCancel }: Paym
   const startPaymentStatusPolling = (paymentId: string) => {
     const pollInterval = setInterval(async () => {
       try {
-        const response = await fetch(`http://localhost:3000/api/payment/status/${paymentId}`);
+        const response = await fetch(`${API_BASE}/api/payment/status/${paymentId}`);
         const data = await response.json();
         
         if (data.status === 'success') {
@@ -103,7 +104,7 @@ const PaymentGateway = ({ amount, orderId, teamName, onSuccess, onCancel }: Paym
   const handleManualVerification = async () => {
     setPaymentStatus('processing');
     try {
-      const response = await fetch('http://localhost:3000/api/payment/verify', {
+      const response = await fetch(`${API_BASE}/api/payment/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ paymentId, orderId })

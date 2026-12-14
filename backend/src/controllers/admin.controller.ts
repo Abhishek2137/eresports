@@ -44,7 +44,7 @@ export const login = async (
     const token = jwt.sign(
       { id: admin.id, email: admin.email },
       env.JWT_SECRET,
-      { expiresIn: env.JWT_EXPIRES_IN }
+      { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
     );
 
     const response: ApiResponse = {

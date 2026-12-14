@@ -4,6 +4,7 @@
   "description": "Backend API for Engineers Esports BGMI Tournament Management",
   "main": "dist/app.js",
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "ts-node-dev --respawn --transpile-only src/app.ts",
     "build": "tsc",
     "start": "node dist/app.js",

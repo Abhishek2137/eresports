@@ -21,7 +21,10 @@ export const env = {
   UPI_ID: process.env.UPI_ID || '',
 
   // Frontend
-  FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:8080',
+  FRONTEND_URL: process.env.FRONTEND_URL || '',
+
+  // Production static frontend directory
+  STATIC_DIR: process.env.STATIC_DIR || '',
 
   // Email (for future use)
   SMTP_HOST: process.env.SMTP_HOST,

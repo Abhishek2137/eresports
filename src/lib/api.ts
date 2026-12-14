@@ -1,5 +1,8 @@
-// Small API helper to centralize backend base URL
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000') as string;
+// Use a relative origin in deployed builds; allow local or hosted backends via VITE_API_URL.
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' ? window.location.origin : '')
+).replace(/\/$/, '');
 
 async function fetchJSON(input: RequestInfo, init?: RequestInit) {
   const res = await fetch(input, {

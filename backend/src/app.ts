@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
+import fs from 'fs';
 import { env } from './config/env';
 import { logger } from './utils/logger';
 import { errorHandler } from './middleware/error.middleware';
@@ -28,8 +30,12 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // Middleware
+const allowedOrigins = env.FRONTEND_URL
+  ? env.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : [];
+
 app.use(cors({
-  origin: env.FRONTEND_URL,
+  origin: allowedOrigins.length > 0 ? allowedOrigins : true,
   credentials: true,
 }));
 app.use(express.json());
@@ -62,6 +68,20 @@ app.post('/contact', createContactMessage);
 
 // Payment export route (frontend expects /api/payments/export)
 app.get('/api/payments/export', authenticate, exportPayments);
+
+const staticDir = env.STATIC_DIR || path.resolve(__dirname, '../../dist');
+if (fs.existsSync(staticDir)) {
+  app.use(express.static(staticDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/tournaments') ||
+        req.path.startsWith('/registrations') || req.path.startsWith('/admin') ||
+        req.path.startsWith('/upload') || req.path.startsWith('/contact') ||
+        req.path.startsWith('/health') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    res.sendFile(path.join(staticDir, 'index.html'));
+  });
+}
 
 // 404 handler
 app.use((req, res) => {
