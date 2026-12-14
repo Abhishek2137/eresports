@@ -1,0 +1,111 @@
+// Prisma Schema for Engineers Esports Backend
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tournament {
+  id                Int      @id @default(autoincrement())
+  name              String   @db.VarChar(255)
+  date              DateTime
+  time              String
+  location          String   @db.VarChar(255)
+  prizePool         String   @db.VarChar(100) @map("prize_pool")
+  registrationFee   Decimal  @db.Decimal(10, 2) @map("registration_fee")
+  maxTeams          Int      @default(64) @map("max_teams")
+  status            String   @default("Registration Open") @db.VarChar(50)
+  posterUrl         String?  @map("poster_url") @db.Text
+  description       String?  @db.Text
+  rules             String?  @db.Text
+  teamsRegistered   Int      @default(0) @map("teams_registered")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  registrations Registration[]
+
+  @@map("tournaments")
+}
+
+model Registration {
+  id            Int      @id @default(autoincrement())
+  tournamentId  Int      @map("tournament_id")
+  teamName      String   @db.VarChar(255) @map("team_name")
+  captainName   String   @db.VarChar(255) @map("captain_name")
+  player1       String   @db.VarChar(255)
+  player2       String   @db.VarChar(255)
+  player3       String   @db.VarChar(255)
+  player4       String   @db.VarChar(255)
+  player5       String?  @db.VarChar(255)
+  contactNumber String   @db.VarChar(20) @map("contact_number")
+  email         String   @db.VarChar(255)
+  amount        Decimal  @db.Decimal(10, 2)
+  paymentStatus String   @default("Pending") @db.VarChar(50) @map("payment_status")
+  paymentId     String?  @db.VarChar(255) @map("payment_id")
+  orderId       String?  @unique @db.VarChar(255) @map("order_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  payments   Payment[]
+
+  @@map("registrations")
+}
+
+model Payment {
+  id            Int       @id @default(autoincrement())
+  registrationId Int       @map("registration_id")
+  orderId       String    @unique @db.VarChar(255) @map("order_id")
+  paymentId     String?   @db.VarChar(255) @map("payment_id")
+  amount        Decimal   @db.Decimal(10, 2)
+  status        String    @default("Pending") @db.VarChar(50)
+  upiId         String?   @db.VarChar(255) @map("upi_id")
+  qrCodeUrl     String?  @map("qr_code_url") @db.Text
+  verifiedAt    DateTime? @map("verified_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model TeamMember {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  role      String   @db.VarChar(255)
+  photoUrl  String?  @map("photo_url") @db.Text
+  contact   String?  @db.VarChar(20)
+  email     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("team_members")
+}
+
+model AdminUser {
+  id         Int       @id @default(autoincrement())
+  email      String    @unique @db.VarChar(255)
+  passwordHash String  @db.VarChar(255) @map("password_hash")
+  name       String?   @db.VarChar(255)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastLogin  DateTime? @map("last_login")
+
+  @@map("admin_users")
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  email     String   @db.VarChar(255)
+  message   String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
+}
+
